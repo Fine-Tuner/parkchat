@@ -7,7 +7,7 @@ export function useNearbyParks(position: GeoPosition | null) {
   const setNearbyParks = useMapStore((s) => s.setNearbyParks)
 
   return useQuery({
-    queryKey: ['nearbyParks', position?.lat.toFixed(3), position?.lng.toFixed(3)],
+    queryKey: ['nearbyParks', position?.lat.toFixed(2), position?.lng.toFixed(2)],
     queryFn: async () => {
       if (!position) return []
       const parks = await fetchNearbyParks(position.lat, position.lng, 3000)

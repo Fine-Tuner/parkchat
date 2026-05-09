@@ -4,6 +4,7 @@ import { ProximityState } from '@/utils/haversine'
 import { CharacterIcon } from './CharacterIcon'
 import { CloverButton } from '@/components/ui/CloverButton'
 import { UserProfilePopup } from './UserProfilePopup'
+import { formatDateTime } from '@/utils/formatDate'
 import { cn } from '@/utils/cn'
 import type { FootprintWithProximity } from '@/hooks/useProximity'
 import type { User } from '@/types'
@@ -11,11 +12,6 @@ import type { User } from '@/types'
 interface FootprintBubbleProps {
   footprint: FootprintWithProximity
   onClover: () => void
-}
-
-function formatDateTime(iso: string): string {
-  const d = new Date(iso)
-  return `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`
 }
 
 export function FootprintBubble({ footprint, onClover }: FootprintBubbleProps) {

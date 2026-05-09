@@ -5,10 +5,14 @@ import { queryClient } from '@/utils/queryClient'
 import { FootprintBubble } from '@/components/footprint/FootprintBubble'
 import { useToggleClover } from '@/hooks/useFootprints'
 import type { FootprintWithProximity } from '@/hooks/useProximity'
+import type { ProximityState } from '@/utils/haversine'
 
 interface OverlayEntry {
   overlay: kakao.maps.CustomOverlay
   root: Root
+  proximityState: ProximityState
+  cloverCount: number
+  hasCloverd: boolean
 }
 
 function BubbleWithClover({
@@ -50,18 +54,16 @@ export function FootprintOverlay({ map, footprints, parkId }: FootprintOverlayPr
     }
 
     for (const fp of footprints) {
-      const el = (
-        <QueryClientProvider client={queryClient}>
-          <BubbleWithClover footprint={fp} parkId={parkId} />
-        </QueryClientProvider>
-      )
-
       const existing = entries.current.get(fp.id)
+
       if (!existing) {
         const container = document.createElement('div')
         const root = createRoot(container)
-        root.render(el)
-
+        root.render(
+          <QueryClientProvider client={queryClient}>
+            <BubbleWithClover footprint={fp} parkId={parkId} />
+          </QueryClientProvider>,
+        )
         const overlay = new kakao.maps.CustomOverlay({
           position: new kakao.maps.LatLng(fp.lat, fp.lng),
           content: container,
@@ -70,9 +72,30 @@ export function FootprintOverlay({ map, footprints, parkId }: FootprintOverlayPr
           zIndex: 3,
         })
         overlay.setMap(map)
-        entries.current.set(fp.id, { overlay, root })
+        entries.current.set(fp.id, {
+          overlay,
+          root,
+          proximityState: fp.proximityState,
+          cloverCount: fp.clover_count,
+          hasCloverd: !!fp.has_cloverd,
+        })
       } else {
-        existing.root.render(el)
+        // Only re-render if visually relevant state changed
+        const changed =
+          existing.proximityState !== fp.proximityState ||
+          existing.cloverCount !== fp.clover_count ||
+          existing.hasCloverd !== !!fp.has_cloverd
+
+        if (changed) {
+          existing.root.render(
+            <QueryClientProvider client={queryClient}>
+              <BubbleWithClover footprint={fp} parkId={parkId} />
+            </QueryClientProvider>,
+          )
+          existing.proximityState = fp.proximityState
+          existing.cloverCount = fp.clover_count
+          existing.hasCloverd = !!fp.has_cloverd
+        }
       }
     }
   }, [footprints, map, parkId])

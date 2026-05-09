@@ -12,6 +12,6 @@ export default defineConfig({
     port: 5173,
     commands: { dev: "vite dev", build: "vite build" },
   },
-  permissions: ["location"],
+  permissions: [{ name: "geolocation", access: "access" }],
   outdir: "dist",
 });

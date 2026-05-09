@@ -10,7 +10,6 @@ import { useParkDetection } from '@/hooks/useParkDetection'
 import { useFootprints, useAddFootprint } from '@/hooks/useFootprints'
 import { useProximity } from '@/hooks/useProximity'
 import { useAuthStore } from '@/stores/authStore'
-import { useMapStore } from '@/stores/mapStore'
 import { supabase } from '@/utils/supabase'
 
 import { LoginScreen } from '@/components/auth/LoginScreen'
@@ -28,9 +27,9 @@ type Screen = 'login' | 'onboarding' | 'map' | 'nearby'
 export default function App() {
   useTheme()
 
-  const { user, tossUserKey, isOnboarded, setUser, setTossUserKey, setOnboarded } = useAuthStore()
-  const { nearbyParks } = useMapStore()
+  const { tossUserKey, isOnboarded, setUser, setTossUserKey, setOnboarded } = useAuthStore()
   const [loginLoading, setLoginLoading] = useState(false)
+  const [loginError, setLoginError] = useState<string | null>(null)
   const [onboardingLoading, setOnboardingLoading] = useState(false)
   const [showAdd, setShowAdd] = useState(false)
 
@@ -42,16 +41,15 @@ export default function App() {
   const footprintsWithProximity = useProximity(footprints, position)
   const addFootprint = useAddFootprint()
 
-  const screen: Screen = !tossUserKey
-    ? 'login'
-    : !isOnboarded
-    ? 'onboarding'
-    : currentPark
-    ? 'map'
-    : 'nearby'
+  let screen: Screen
+  if (!tossUserKey) screen = 'login'
+  else if (!isOnboarded) screen = 'onboarding'
+  else if (currentPark) screen = 'map'
+  else screen = 'nearby'
 
   const handleLogin = async () => {
     setLoginLoading(true)
+    setLoginError(null)
     try {
       let userKey: string
 
@@ -61,7 +59,14 @@ export default function App() {
         sessionStorage.setItem('mock_toss_key', userKey)
       } else {
         const result = await getAnonymousKey()
-        if (!result || result === 'ERROR') throw new Error('Toss login failed')
+        if (!result) {
+          setLoginError('토스 앱 버전이 낮아요. 업데이트 후 다시 시도해주세요.')
+          return
+        }
+        if (result === 'ERROR') {
+          setLoginError('로그인 중 오류가 발생했어요. 잠시 후 다시 시도해주세요.')
+          return
+        }
         userKey = result.hash
       }
 
@@ -79,6 +84,7 @@ export default function App() {
       }
     } catch (err) {
       console.error('Login error', err)
+      setLoginError('로그인에 실패했어요. 다시 시도해주세요.')
     } finally {
       setLoginLoading(false)
     }
@@ -125,7 +131,7 @@ export default function App() {
         {screen === 'login' && (
           <motion.div key="login" className="absolute inset-0"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <LoginScreen onLogin={handleLogin} isLoading={loginLoading} />
+            <LoginScreen onLogin={handleLogin} isLoading={loginLoading} error={loginError} />
           </motion.div>
         )}
 
@@ -140,7 +146,7 @@ export default function App() {
           <motion.div key="nearby" className="absolute inset-0"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <NearbyParksScreen
-              parks={nearbyParks}
+              parks={parks}
               isLoading={parksLoading}
               onRefresh={() => refetchParks()}
             />

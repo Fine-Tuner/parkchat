@@ -1,13 +1,14 @@
 import { motion } from 'framer-motion'
 import { Footprints } from 'lucide-react'
-import { cn } from '@/utils/cn'
+import { PrimaryButton } from '@/components/ui/PrimaryButton'
 
 interface LoginScreenProps {
   onLogin: () => void
   isLoading?: boolean
+  error?: string | null
 }
 
-export function LoginScreen({ onLogin, isLoading }: LoginScreenProps) {
+export function LoginScreen({ onLogin, isLoading, error }: LoginScreenProps) {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-[rgb(var(--color-bg))] px-6">
       <motion.div
@@ -42,19 +43,19 @@ export function LoginScreen({ onLogin, isLoading }: LoginScreenProps) {
           ))}
         </div>
 
-        <motion.button
-          type="button"
-          onClick={onLogin}
-          disabled={isLoading}
-          whileTap={{ scale: 0.96 }}
-          className={cn(
-            'w-full py-4 rounded-2xl font-semibold text-white text-sm',
-            'bg-park-500 hover:bg-park-600 transition-colors shadow-lg shadow-park-500/25',
-            'disabled:opacity-50 disabled:cursor-not-allowed',
-          )}
-        >
+        {error && (
+          <motion.p
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="text-xs text-red-500 text-center -mb-2"
+          >
+            {error}
+          </motion.p>
+        )}
+
+        <PrimaryButton onClick={onLogin} disabled={isLoading}>
           {isLoading ? '확인 중...' : '토스로 시작하기'}
-        </motion.button>
+        </PrimaryButton>
       </motion.div>
     </div>
   )

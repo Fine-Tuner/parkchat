@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { motion } from 'framer-motion'
 import { CharacterPicker } from './CharacterPicker'
+import { PrimaryButton } from '@/components/ui/PrimaryButton'
 import { generateRandomNickname } from '@/utils/randomNickname'
 import { cn } from '@/utils/cn'
 import type { CharacterType } from '@/types'
@@ -77,25 +77,13 @@ export function NicknameSetup({ onComplete, isLoading }: NicknameSetupProps) {
           />
         </div>
 
-        <motion.button
-          type="button"
-          onClick={() =>
-            onComplete({
-              nickname: nickname.trim(),
-              tagline: tagline.trim(),
-              characterType: character,
-            })
-          }
+        <PrimaryButton
+          onClick={() => onComplete({ nickname: nickname.trim(), tagline: tagline.trim(), characterType: character })}
           disabled={!nickname.trim() || isLoading}
-          whileTap={{ scale: 0.96 }}
-          className={cn(
-            'w-full py-4 rounded-2xl font-semibold text-white text-sm mt-2',
-            'bg-park-500 hover:bg-park-600 transition-colors shadow-lg shadow-park-500/25',
-            'disabled:opacity-50 disabled:cursor-not-allowed',
-          )}
+          className="mt-2"
         >
           {isLoading ? '저장 중...' : '공원톡 시작하기'}
-        </motion.button>
+        </PrimaryButton>
       </motion.div>
     </div>
   )
